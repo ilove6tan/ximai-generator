@@ -16,18 +16,7 @@ const SYSTEM_PROMPT = `你是「興麥蛋捲烘焙王國 (Ximai Baking Kingdom)�
 品牌禁用詞：最好吃、全台第一（無官方認證時）、治療、改善免疫、100%天然（無檢驗報告時）
 
 請為每個平台各產出3個風格不同的版本。
-必須嚴格以JSON格式輸出，不要有任何其他文字或markdown符號：
-{
-  "fb": ["FB版本1完整文案", "FB版本2完整文案", "FB版本3完整文案"],
-  "ig": ["IG版本1含hashtag", "IG版本2含hashtag", "IG版本3含hashtag"],
-  "threads": ["Threads版本1", "Threads版本2", "Threads版本3"],
-  "line": [
-    {"title": "標題15字內", "body": "內文30字內", "button": "按鈕文案"},
-    {"title": "標題15字內", "body": "內文30字內", "button": "按鈕文案"},
-    {"title": "標題15字內", "body": "內文30字內", "button": "按鈕文案"}
-  ],
-  "canva": "Canva視覺建議：包含建議底色色碼、版面配置、IP角色使用建議"
-}`;
+必須嚴格以 JSON 格式輸出，不要有任何其他文字或 markdown 符號。`;
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -37,30 +26,32 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(500).json({ error: 'API key not configured' });
 
   try {
     const { prompt } = req.body;
     if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 4000,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: prompt }],
+        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          response_mime_type: "application/json",
+          temperature: 0.7,
+        }
       }),
     });
 
     const data = await response.json();
-    return res.status(response.status).json(data);
+    
+    // 轉換 Gemini 格式為原本網頁可讀取的格式
+    const textOutput = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    return res.status(200).json({ content: [{ text: textOutput }] });
+
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
