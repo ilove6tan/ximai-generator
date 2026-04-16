@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>興麥烘焙王國｜社群貼文產生器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --gold:#EAA43F;--brown:#5C4538;--cream:#FFF8ED;
+  --brick:#C65D47;--red:#C12127;--blue:#59B5CC;
+  --bg:#fff;--bg2:#f7f6f3;--border:#e0ddd8;
+  --text:#1a1a1a;--text2:#6b6b6b;--text3:#a8a8a8;
+  --r:12px;--rsm:8px;--rpill:999px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:#f5f4f1;min-height:100vh;padding:24px 16px;}
+
+/* Layout */
+.outer{max-width:680px;margin:0 auto;}
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.logo-area{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;}
+.logo-icon{font-size:28px;}
+.logo-name{font-size:20px;font-weight:700;color:var(--brown);}
+.logo-sub{font-size:13px;color:var(--text3);}
+.card{background:var(--bg);border-radius:var(--r);border:1px solid var(--border);padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+
+/* Progress */
+.progress{display:flex;align-items:flex-start;margin-bottom:2rem;}
+.prog-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:52px;}
+.sdot{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);transition:all .2s;}
+.sdot.act{background:var(--brown);color:#fff;border-color:var(--brown);}
+.sdot.done{background:var(--gold);color:#fff;border-color:var(--gold);}
+.sline{flex:1;height:1.5px;background:var(--border);margin-top:13px;}
+.sline.done{background:var(--gold);}
+.slabel{font-size:11px;color:var(--text3);white-space:nowrap;text-align:center;}
+
+/* Type grid */
+.sh{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.ss{font-size:14px;color:var(--text2);margin-bottom:1.5rem;line-height:1.6;}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem;}
+.tcard{border:1.5px solid var(--border);border-radius:var(--r);padding:16px 10px;cursor:pointer;text-align:center;background:var(--bg);transition:all .15s;user-select:none;}
+.tcard:hover{border-color:var(--gold);background:#FEFAF3;transform:translateY(-1px);}
+.tcard.sel{border-color:var(--gold);border-width:2px;background:var(--cream);}
+.tico{font-size:26px;margin-bottom:8px;display:block;}
+.tname{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.tdesc{font-size:11px;color:var(--text2);line-height:1.4;}
+.tip{font-size:10px;color:var(--text3);margin-top:5px;}
+
+/* Question */
+.pbar-wrap{background:var(--bg2);border-radius:4px;height:5px;margin-bottom:1.25rem;overflow:hidden;}
+.pbar{background:var(--gold);height:100%;border-radius:4px;transition:width .35s ease;}
+.row-bet{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--bg2);border-radius:var(--rpill);font-size:12px;color:var(--text2);}
+.qcount{font-size:12px;color:var(--text3);}
+.qlabel{font-size:16px;font-weight:600;color:var(--text);margin-bottom:14px;line-height:1.5;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{border:1.5px solid var(--border);border-radius:var(--rpill);padding:8px 18px;font-size:13px;cursor:pointer;background:var(--bg);color:var(--text2);transition:all .15s;user-select:none;}
+.chip:hover{border-color:var(--gold);color:var(--text);}
+.chip.sel{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:500;}
+textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:14px;color:var(--text);background:var(--bg);font-family:inherit;resize:vertical;min-height:80px;line-height:1.6;margin-top:10px;}
+textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(234,164,63,.12);}
+.condbox{margin-top:12px;padding:16px;background:var(--bg2);border-radius:var(--rsm);border-left:3px solid var(--gold);}
+.condlabel{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;}
+
+/* Buttons */
+.btn-p{background:var(--brown);color:#fff;border:none;border-radius:var(--rsm);padding:12px 26px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn-p:hover{background:#4a3629;transform:translateY(-1px);}
+.btn-p:active{transform:translateY(0);}
+.btn-p:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-s{background:transparent;color:var(--text2);border:1.5px solid var(--border);border-radius:var(--rsm);padding:12px 26px;font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn-s:hover{background:var(--bg2);}
+.btn-row{display:flex;gap:10px;align-items:center;margin-top:1.75rem;}
+
+/* Summary */
+.summary-box{border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;margin-bottom:1.25rem;}
+.sum-row{display:flex;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px;}
+.sum-row:last-child{border-bottom:none;}
+.sum-key{color:var(--text3);min-width:90px;flex-shrink:0;font-size:12px;padding-top:1px;}
+.sum-val{color:var(--text);font-weight:600;}
+.hint-box{background:var(--cream);border:1.5px solid var(--gold);border-radius:var(--rsm);padding:16px;margin-top:1.25rem;}
+.hint-title{font-size:13px;font-weight:700;color:var(--brown);margin-bottom:6px;}
+.hint-text{font-size:13px;color:var(--brown);line-height:1.7;opacity:.85;}
+
+/* Loading */
+.loading{text-align:center;padding:2.5rem 1rem;}
+.spin{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1.25rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ltext{font-size:15px;color:var(--text2);font-weight:600;}
+.lsub{font-size:13px;color:var(--text3);margin-top:6px;line-height:1.6;}
+.lmsgs{display:flex;flex-direction:column;gap:4px;margin-top:1rem;padding:12px;background:var(--bg2);border-radius:var(--rsm);}
+.lmsg-item{font-size:12px;color:var(--text3);text-align:left;opacity:.5;transition:opacity .3s;}
+.lmsg-item.cur{opacity:1;color:var(--text2);font-weight:500;}
+
+/* Results */
+.res-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;}
+.restart-btn{padding:7px 16px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:12px;cursor:pointer;background:var(--bg);color:var(--text2);font-family:inherit;}
+.restart-btn:hover{background:var(--bg2);}
+.ptabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.ptab{padding:8px 20px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:13px;cursor:pointer;color:var(--text2);background:var(--bg);font-family:inherit;font-weight:500;transition:all .15s;}
+.ptab:hover{background:var(--bg2);}
+.ptab.act{background:var(--brown);color:#fff;border-color:var(--brown);}
+.vcard{border:1.5px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:10px;position:relative;transition:border-color .15s;}
+.vcard:hover{border-color:var(--gold);}
+.vlabel{font-size:10px;font-weight:700;color:var(--text3);margin-bottom:10px;letter-spacing:.08em;text-transform:uppercase;}
+.vtext{font-size:13px;color:var(--text);line-height:1.8;white-space:pre-wrap;padding-right:70px;}
+.cpbtn{position:absolute;top:16px;right:16px;padding:6px 14px;border:1.5px solid var(--border);border-radius:var(--rsm);font-size:12px;cursor:pointer;background:var(--bg2);color:var(--text2);font-family:inherit;transition:all .15s;}
+.cpbtn:hover{background:var(--gold);color:#fff;border-color:var(--gold);}
+.cpbtn.copied{background:var(--gold);color:#fff;border-color:var(--gold);}
+.lfield{background:var(--bg2);border-radius:var(--rsm);padding:10px 14px;margin-bottom:6px;}
+.lfname{font-size:10px;font-weight:700;color:var(--text3);margin-bottom:3px;letter-spacing:.06em;text-transform:uppercase;}
+.lfval{font-size:13px;color:var(--text);font-weight:500;}
+.canvabox{border:1.5px solid var(--gold);border-radius:var(--r);padding:18px;background:var(--cream);margin-top:1rem;}
+.canvatitle{font-size:13px;font-weight:700;color:var(--brown);margin-bottom:8px;}
+.canvatext{font-size:13px;color:var(--brown);line-height:1.75;opacity:.85;}
+.errbox{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:var(--rsm);padding:14px 16px;font-size:13px;color:#991B1B;margin-top:1rem;line-height:1.6;}
+
+@media(max-width:480px){
+  .tgrid{grid-template-columns:repeat(2,1fr);}
+  .btn-row{flex-wrap:wrap;}
+  .btn-p,.btn-s{flex:1;text-align:center;padding:12px 16px;}
+}
+</style>
+</head>
+<body>
+<div class="outer">
+  <div class="header">
+    <div class="logo-area">
+      <span class="logo-icon">🥐</span>
+      <div>
+        <div class="logo-name">興麥蛋捲烘焙王國</div>
+        <div class="logo-sub">社群貼文產生器</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div id="root"></div>
+  </div>
+</div>
+
+<script>
+const TYPES=[
+  {id:'festival',icon:'🎊',name:'節慶祝賀',desc:'母親節、新年、中秋等',ip:'👸 乳酪蛋糕皇后'},
+  {id:'restock',icon:'📦',name:'補貨公告',desc:'商品補貨，製造搶購感',ip:'🟡 泡芙小王子'},
+  {id:'notice',icon:'📢',name:'日常公告',desc:'停業、營業時間調整等',ip:'👑 蛋捲國王'},
+  {id:'gov',icon:'🎫',name:'政府合作',desc:'農村券、政府補助資訊',ip:'👑 蛋捲國王'},
+  {id:'promo',icon:'💰',name:'最新優惠',desc:'折扣、買送、限時特賣',ip:'🟡 泡芙小王子'},
+  {id:'newproduct',icon:'✨',name:'新品上架',desc:'全新口味或商品登場',ip:'👸 乳酪蛋糕皇后'},
+];
+
+const QS={
+  festival:[
+    {id:'occasion',q:'這次是什麼節慶呢？',type:'chips',options:['母親節','父親節','春節','中秋節','聖誕節','情人節','其他'],oth:true},
+    {id:'hasProduct',q:'有沒有特定主打的商品？',type:'chips',options:['有，我來說說','沒有，單純節慶祝賀']},
+    {id:'hasDeal',q:'這次有搭配優惠嗎？',type:'chips',options:['有優惠！','這次沒有優惠']},
+    {id:'mood',q:'你希望這篇貼文的氛圍是？',type:'chips',options:['溫馨感人','輕鬆歡樂','優雅質感']},
+  ],
+  restock:[
+    {id:'product',q:'這次補貨的是哪個商品？',type:'chips',options:['原味蛋捲','花生醬蛋捲','芋頭蛋捲','巧克力蛋捲','多款商品','其他'],oth:true},
+    {id:'qty',q:'這次的數量情況怎麼樣？',type:'chips',options:['超限量！要快搶！','這次比較多，不用急','先到先得，數量不確定']},
+    {id:'time',q:'什麼時候可以買到？',type:'chips',options:['現在就有！','今天下午開始','明天開始','其他'],oth:true},
+    {id:'channel',q:'在哪裡可以買到？',type:'chips',options:['門市現場','官方網站','門市和網站都有']},
+  ],
+  notice:[
+    {id:'noticeType',q:'這次要公告什麼事情？',type:'chips',options:['停水或停電','店休一天','營業時間調整','其他'],oth:true},
+    {id:'affectTime',q:'請輸入影響的時間',type:'text',ph:'例：4月20日（週六）全天，或下週一起調整為10:00～18:00'},
+    {id:'needReason',q:'需要說明原因嗎？',type:'chips',options:['需要，我來說明','不用，直接公告就好']},
+    {id:'apology',q:'語氣上需要道歉嗎？',type:'chips',options:['是，要誠懇道歉','不用，中性公告就好']},
+  ],
+  gov:[
+    {id:'vType',q:'這次是什麼合作或補助？',type:'chips',options:['農村券','農遊券','國旅券','藝FUN券','其他'],oth:true},
+    {id:'rules',q:'使用規則或抵用金額是多少？',type:'text',ph:'例：每張抵用100元，每次消費最多使用2張，限門市'},
+    {id:'period',q:'活動期間是？',type:'text',ph:'例：即日起至2026年12月31日止'},
+  ],
+  promo:[
+    {id:'pType',q:'這次優惠的類型是？',type:'chips',options:['打折','買多送多','加購贈品','限時免運','其他'],oth:true},
+    {id:'pDetail',q:'優惠的具體內容？',type:'text',ph:'例：買兩盒原味蛋捲送一盒迷你蛋捲（價值$120）'},
+    {id:'pProduct',q:'適用哪些商品？',type:'chips',options:['全館商品','指定口味','門市限定','全部通路','其他'],oth:true},
+    {id:'deadline',q:'優惠截止時間是？',type:'text',ph:'例：4月30日止、限量100組售完為止'},
+  ],
+  newproduct:[
+    {id:'pName',q:'新品的名稱是？',type:'text',ph:'例：抹茶牛奶蛋捲、芋泥乳酪夾心禮盒'},
+    {id:'feature',q:'這個新品最大的亮點是？',type:'text',ph:'例：使用日本宇治抹茶粉，搭配台灣純天然奶油，清香不苦澀'},
+    {id:'price',q:'售價是多少？',type:'text',ph:'例：一盒$280，門市限定'},
+    {id:'channel',q:'在哪裡可以買到？',type:'chips',options:['門市現場','官方網站','門市和網站都有']},
+  ],
+};
+
+const COND={
+  festival:{
+    hasProduct:{'有，我來說說':{id:'productDetail',q:'請說明商品名稱或內容',ph:'例：母親節限定蛋糕、草莓牛奶蛋捲禮盒'}},
+    hasDeal:{'有優惠！':{id:'dealDetail',q:'優惠內容是？',ph:'例：5/5前預購享7折、買蛋糕加贈蛋捲一盒'}},
+  },
+  notice:{
+    needReason:{'需要，我來說明':{id:'reasonDetail',q:'原因說明（簡短即可）',ph:'例：配合廠區例行維護保養'}},
+  },
+};
+
+const LMSGS=[
+  '🤔 品牌總監正在醞釀創意中...',
+  '✍️ 幫你調配文案的獨特風味...',
+  '🎨 為四個平台量身打造中...',
+  '✨ 最後潤飾，馬上完成！'
+];
+
+let S={step:1,type:null,ans:{},qi:0,results:null,plat:'fb',lmsg:0,liv:null};
+
+function R(){document.getElementById('root').innerHTML=
+  ({1:s1,2:s2,3:s3,4:sLoad,5:sRes}[S.step]||sRes)();}
+
+function prog(a){
+  const steps=['選類型','填資料','確認','完成'];
+  return`<div class="progress">${steps.map((l,i)=>`
+    <div class="prog-col">
+      <div class="sdot ${i+1<a?'done':i+1===a?'act':''}">${i+1<a?'✓':i+1}</div>
+      <span class="slabel">${l}</span>
+    </div>${i<steps.length-1?`<div class="sline ${i+1<a?'done':''}"></div>`:''}`).join('')}
+  </div>`;}
+
+function s1(){return`${prog(1)}
+  <div class="sh">今天要發什麼貼文？</div>
+  <p class="ss">點選一個主題，我會一步一步引導你填寫，完成後 AI 幫你產出文案 😊</p>
+  <div class="tgrid">${TYPES.map(t=>`
+    <div class="tcard ${S.type===t.id?'sel':''}" onclick="selType('${t.id}')">
+      <span class="tico">${t.icon}</span>
+      <div class="tname">${t.name}</div>
+      <div class="tdesc">${t.desc}</div>
+      <div class="tip">${t.ip}</div>
+    </div>`).join('')}
+  </div>
+  <div class="btn-row">
+    <button class="btn-p" onclick="go2()" ${!S.type?'disabled':''}>下一步 →</button>
+  </div>`;}
+
+function s2(){
+  const qs=QS[S.type],q=qs[S.qi],tot=qs.length;
+  const ti=TYPES.find(t=>t.id===S.type);
+  return`${prog(2)}
+  <div class="row-bet">
+    <div class="badge">${ti.icon} ${ti.name}</div>
+    <div class="qcount">第 ${S.qi+1} 題，共 ${tot} 題</div>
+  </div>
+  <div class="pbar-wrap"><div class="pbar" style="width:${Math.round(((S.qi+1)/tot)*100)}%"></div></div>
+  ${renderQ(q)}
+  <div class="btn-row">
+    <button class="btn-s" onclick="prevQ()">← 上一步</button>
+    <button class="btn-p" id="nb" onclick="nextQ()" ${!ok(q)?'disabled':''}>
+      ${S.qi===tot-1?'確認，下一步 →':'下一題 →'}
+    </button>
+  </div>`;}
+
+function s3(){
+  const ti=TYPES.find(t=>t.id===S.type),qs=QS[S.type],rows=[];
+  qs.forEach(q=>{
+    const v=S.ans[q.id];if(!v)return;
+    const dv=v==='其他'&&S.ans[q.id+'_oth']?S.ans[q.id+'_oth']:v;
+    rows.push({k:q.q.replace(/？$/,''),v:dv});
+    const cm=(COND[S.type]||{})[q.id]||{};
+    if(cm[v]&&S.ans[cm[v].id])rows.push({k:cm[v].q.replace(/？$/,''),v:S.ans[cm[v].id]});
+  });
+  return`${prog(3)}
+  <div class="sh">確認填寫內容 ✅</div>
+  <p class="ss">確認沒問題後，點下方按鈕，AI 會幫你產出 Facebook、Instagram、Threads、LINE 各 3 個版本的文案。</p>
+  <div class="summary-box">
+    <div class="sum-row"><span class="sum-key">貼文類型</span><span class="sum-val">${ti.icon} ${ti.name}</span></div>
+    <div class="sum-row"><span class="sum-key">代言人</span><span class="sum-val">${ti.ip}</span></div>
+    ${rows.map(r=>`<div class="sum-row"><span class="sum-key">${r.k}</span><span class="sum-val">${r.v}</span></div>`).join('')}
+  </div>
+  <div class="btn-row">
+    <button class="btn-s" onclick="S.step=2;S.qi=QS[S.type].length-1;R()">← 修改內容</button>
+    <button class="btn-p" onclick="gen()">🚀 幫我產出所有文案！</button>
+  </div>
+  <div class="hint-box" style="margin-top:1.25rem;">
+    <div class="hint-title">接下來會發生什麼？</div>
+    <div class="hint-text">AI 會根據你填寫的資料，為 <strong>Facebook、Instagram、Threads、LINE</strong> 各產出 <strong>3 個版本</strong>的文案，以及 Canva 設計建議。大約需要 10～20 秒。</div>
+  </div>`;}
+
+function sLoad(){return`${prog(4)}
+  <div class="loading">
+    <div class="spin"></div>
+    <div class="ltext" id="lt">${LMSGS[0]}</div>
+    <div class="lsub">正在為四個平台各產出 3 個版本，請稍候...</div>
+    <div class="lmsgs">
+      ${LMSGS.map((m,i)=>`<div class="lmsg-item ${i===0?'cur':''}" id="lm${i}">${m}</div>`).join('')}
+    </div>
+  </div>`;}
+
+function sRes(){
+  const r=S.results;
+  if(!r)return'<div class="errbox">產生失敗，請重新整理後再試一次。</div>';
+  const plats=[{id:'fb',l:'Facebook'},{id:'ig',l:'Instagram'},{id:'threads',l:'Threads'},{id:'line',l:'LINE'}];
+  const p=S.plat,versions=p==='line'?r.line:r[p]||[];
+  return`${prog(4)}
+  <div class="res-header">
+    <div class="sh" style="margin:0;">文案產出完成！🎉</div>
+    <button class="restart-btn" onclick="restart()">← 重新製作</button>
+  </div>
+  <p class="ss" style="margin-top:6px;margin-bottom:1.25rem;">每個平台都有 3 個版本，選你喜歡的，按右上角「複製」直接貼上使用。</p>
+  <div class="ptabs">${plats.map(pl=>`
+    <button class="ptab ${p===pl.id?'act':''}" onclick="switchP('${pl.id}')">${pl.l}</button>`).join('')}
+  </div>
+  ${p==='line'
+    ?versions.map((v,i)=>`
+      <div class="vcard">
+        <div class="vlabel">版本 ${i+1}</div>
+        <div class="lfield"><div class="lfname">標題</div><div class="lfval">${esc(v.title||'')}</div></div>
+        <div class="lfield"><div class="lfname">內文</div><div class="lfval">${esc(v.body||'')}</div></div>
+        <div class="lfield"><div class="lfname">按鈕文案</div><div class="lfval">${esc(v.button||'')}</div></div>
+        <button class="cpbtn" onclick="cpLine(${i},this)">複製</button>
+      </div>`).join('')
+    :versions.map((v,i)=>`
+      <div class="vcard">
+        <div class="vlabel">版本 ${i+1}</div>
+        <div class="vtext">${esc(v)}</div>
+        <button class="cpbtn" onclick="cpText(${i},this)">複製</button>
+      </div>`).join('')}
+  ${r.canva?`<div class="canvabox"><div class="canvatitle">🎨 Canva 視覺建議</div><div class="canvatext">${esc(r.canva)}</div></div>`:''}`;}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderQ(q){
+  const val=S.ans[q.id];
+  if(q.type==='text')return`<div>
+    <div class="qlabel">${q.q}</div>
+    <textarea rows="3" placeholder="${q.ph||''}" oninput="setA('${q.id}',this.value);chk()">${val||''}</textarea>
+  </div>`;
+  const cm=(COND[S.type]||{})[q.id]||{},cq=val&&cm[val]?cm[val]:null;
+  return`<div>
+    <div class="qlabel">${q.q}</div>
+    <div class="chips">${q.options.map(o=>`
+      <div class="chip ${val===o?'sel':''}" onclick="selChip('${q.id}','${o.replace(/'/g,"\\'")}')">
+        ${o==='其他'?'其他（請說明）':o}
+      </div>`).join('')}
+    </div>
+    ${val==='其他'?`<textarea rows="2" placeholder="請說明一下..." oninput="setA('${q.id}_oth',this.value);chk()" style="margin-top:10px;">${S.ans[q.id+'_oth']||''}</textarea>`:''}
+    ${cq?`<div class="condbox">
+      <div class="condlabel">${cq.q}</div>
+      <textarea rows="2" placeholder="${cq.ph||''}" oninput="setA('${cq.id}',this.value);chk()">${S.ans[cq.id]||''}</textarea>
+    </div>`:''}
+  </div>`;}
+
+function ok(q){
+  const v=S.ans[q.id];
+  if(!v||(q.type==='text'&&!v.trim()))return false;
+  if(v==='其他'&&q.oth&&!S.ans[q.id+'_oth']?.trim())return false;
+  const cm=(COND[S.type]||{})[q.id]||{};
+  if(cm[v]&&!S.ans[cm[v].id]?.trim())return false;
+  return true;}
+
+function chk(){const q=QS[S.type][S.qi];const b=document.getElementById('nb');if(b)b.disabled=!ok(q);}
+function setA(id,v){S.ans[id]=v;}
+function selChip(id,v){S.ans[id]=v;if(v!=='其他')delete S.ans[id+'_oth'];R();}
+function selType(id){S.type=id;S.ans={};S.qi=0;R();}
+function go2(){if(S.type){S.step=2;S.qi=0;R();}}
+function prevQ(){if(S.qi>0){S.qi--;R();}else{S.step=1;R();}}
+function nextQ(){const qs=QS[S.type];if(S.qi<qs.length-1){S.qi++;R();}else{S.step=3;R();}}
+function switchP(p){S.plat=p;R();}
+function restart(){if(S.liv)clearInterval(S.liv);S={step:1,type:null,ans:{},qi:0,results:null,plat:'fb',lmsg:0,liv:null};R();}
+
+function buildPrompt(){
+  const ti=TYPES.find(t=>t.id===S.type),qs=QS[S.type];
+  let lines=[`貼文類型：${ti.name}（${ti.ip}代言）`,``];
+  qs.forEach(q=>{
+    const v=S.ans[q.id];if(!v)return;
+    const dv=v==='其他'&&S.ans[q.id+'_oth']?S.ans[q.id+'_oth']:v;
+    lines.push(`${q.q.replace(/？$/,'')}：${dv}`);
+    const cm=(COND[S.type]||{})[q.id]||{};
+    if(cm[v]&&S.ans[cm[v].id])lines.push(`  └ ${cm[v].q.replace(/？$/,'')}：${S.ans[cm[v].id]}`);
+  });
+  return lines.join('\n');}
+
+async function gen(){
+  S.step=4;S.lmsg=0;R();
+  S.liv=setInterval(()=>{
+    S.lmsg++;
+    document.querySelectorAll('.lmsg-item').forEach((el,i)=>el.classList.toggle('cur',i===S.lmsg%LMSGS.length));
+  },2200);
+  try{
+    const res=await fetch('/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:buildPrompt()})
+    });
+    clearInterval(S.liv);
+    const d=await res.json();
+    if(!res.ok)throw new Error(d.error||`HTTP ${res.status}`);
+    const txt=d.content?.[0]?.text||'';
+    S.results=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    S.step=5;S.plat='fb';R();
+  }catch(e){
+    clearInterval(S.liv);S.step=3;R();
+    document.getElementById('root').insertAdjacentHTML('beforeend',
+      `<div class="errbox">😔 產生失敗了，請再試一次。<br><small>錯誤：${e.message}</small></div>`);
+  }}
+
+function cpText(i,btn){
+  const v=S.results?.[S.plat]?.[i]||'';
+  navigator.clipboard.writeText(v).then(()=>{
+    btn.textContent='已複製！';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='複製';btn.classList.remove('copied');},2000);});}
+
+function cpLine(i,btn){
+  const v=S.results?.line?.[i];if(!v)return;
+  navigator.clipboard.writeText(`標題：${v.title}\n內文：${v.body}\n按鈕：${v.button}`).then(()=>{
+    btn.textContent='已複製！';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='複製';btn.classList.remove('copied');},2000);});}
+
+R();
+</script>
+</body>
+</html>
